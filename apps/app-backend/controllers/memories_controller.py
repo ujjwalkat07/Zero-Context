@@ -1,4 +1,4 @@
-"""Memory CRUD, PGvector semantic search, and context compilation business logic."""
+"""Memory add, search, update, and delete business logic."""
 
 from __future__ import annotations
 
@@ -14,9 +14,6 @@ from embeddings import embed_texts
 from models import (
     AddMemoryRequest,
     AddMemoryResponse,
-    ClearMemoryResponse,
-    CompileContextRequest,
-    CompileContextResponse,
     MemoryItemResponse,
     SearchMemoryRequest,
     SearchResultResponse,
@@ -25,9 +22,12 @@ from models import (
 
 
 def _split_into_facts(text: str) -> list[str]:
-    sentences = re.split(r"(?<=[.!?\n])\s+", text.strip())
+    stripped = text.strip()
+    if not stripped:
+        return []
+    sentences = re.split(r"(?<=[.!?\n])\s+", stripped)
     facts = [s.strip() for s in sentences if len(s.strip()) > 3]
-    return facts if facts else [text.strip()]
+    return facts if facts else [stripped]
 
 
 def _format_vector(vec: list[float]) -> str:
@@ -74,8 +74,8 @@ def add_memories(owner_id: str, body: AddMemoryRequest) -> AddMemoryResponse:
             conn.execute(
                 """
                 INSERT INTO zero_context_memories
-                    (id, owner_id, text, embedding, user_id, session_id, metadata)
-                VALUES (%s, %s, %s, %s::vector, %s, %s, %s::jsonb)
+                    (id, owner_id, text, embedding, user_id, session_id, metadata, updated_at)
+                VALUES (%s, %s, %s, %s::vector, %s, %s, %s::jsonb, NOW())
                 """,
                 (
                     memory_id,
@@ -132,79 +132,6 @@ def search_memories(owner_id: str, body: SearchMemoryRequest) -> list[SearchResu
         if score >= body.threshold:
             results.append(SearchResultResponse(memory=_row_to_memory(row), score=score))
     return results
-
-
-def compile_memory_context(
-    owner_id: str, body: CompileContextRequest
-) -> CompileContextResponse:
-    """Compile top-matching memories into a formatted LLM system prompt block."""
-    matches = search_memories(owner_id, body)
-    if not matches:
-        return CompileContextResponse(context="")
-
-    lines = [body.header]
-    current_len = len(body.header) + 1
-
-    for match in matches:
-        score_pct = int(match.score * 100)
-        line = f"- {match.memory.text} (relevance: {score_pct}%)"
-        if current_len + len(line) + 1 > body.max_chars:
-            break
-        lines.append(line)
-        current_len += len(line) + 1
-
-    return CompileContextResponse(context="\n".join(lines))
-
-
-def get_memory(owner_id: str, memory_id: str) -> MemoryItemResponse:
-    """Fetch a single memory record by ID."""
-    with get_db() as conn:
-        row = conn.execute(
-            """
-            SELECT id, text, user_id, session_id, metadata, created_at, updated_at
-            FROM zero_context_memories
-            WHERE id = %s AND owner_id = %s
-            """,
-            (memory_id, owner_id),
-        ).fetchone()
-
-    if not row:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Memory not found.",
-        )
-    return _row_to_memory(row)
-
-
-def list_memories(
-    owner_id: str,
-    user_id: str | None = None,
-    session_id: str | None = None,
-) -> list[MemoryItemResponse]:
-    """List all memories for an account, optionally filtered by user_id or session_id."""
-    conditions = ["owner_id = %s"]
-    params: list[Any] = [owner_id]
-
-    if user_id is not None:
-        conditions.append("user_id = %s")
-        params.append(user_id)
-    if session_id is not None:
-        conditions.append("session_id = %s")
-        params.append(session_id)
-
-    where_sql = " AND ".join(conditions)
-    with get_db() as conn:
-        rows = conn.execute(
-            f"""
-            SELECT id, text, user_id, session_id, metadata, created_at, updated_at
-            FROM zero_context_memories
-            WHERE {where_sql}
-            ORDER BY created_at DESC
-            """,
-            tuple(params),
-        ).fetchall()
-
-    return [_row_to_memory(row) for row in rows]
 
 
 def update_memory(
@@ -267,34 +194,3 @@ def delete_memory(owner_id: str, memory_id: str) -> None:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Memory not found.",
         )
-
-
-def clear_memories(
-    owner_id: str,
-    user_id: str | None = None,
-    session_id: str | None = None,
-) -> ClearMemoryResponse:
-    """Clear memories for an account, optionally scoped by user_id or session_id."""
-    conditions = ["owner_id = %s"]
-    params: list[Any] = [owner_id]
-
-    if user_id is not None:
-        conditions.append("user_id = %s")
-        params.append(user_id)
-    if session_id is not None:
-        conditions.append("session_id = %s")
-        params.append(session_id)
-
-    where_sql = " AND ".join(conditions)
-    with get_db() as conn:
-        rows = conn.execute(
-            f"""
-            DELETE FROM zero_context_memories
-            WHERE {where_sql}
-            RETURNING id
-            """,
-            tuple(params),
-        ).fetchall()
-        conn.commit()
-
-    return ClearMemoryResponse(deleted=len(rows))

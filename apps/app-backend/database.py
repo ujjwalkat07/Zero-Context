@@ -46,6 +46,9 @@ CREATE TABLE IF NOT EXISTS zero_context_memories (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE zero_context_memories
+ADD COLUMN IF NOT EXISTS owner_id TEXT REFERENCES api_users(id) ON DELETE CASCADE;
+
 CREATE INDEX IF NOT EXISTS idx_memories_owner_id ON zero_context_memories(owner_id);
 CREATE INDEX IF NOT EXISTS idx_memories_user_id ON zero_context_memories(user_id);
 CREATE INDEX IF NOT EXISTS idx_memories_session_id ON zero_context_memories(session_id);

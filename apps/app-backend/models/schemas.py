@@ -83,19 +83,6 @@ class SearchResultResponse(BaseModel):
     score: float
 
 
-class CompileContextRequest(SearchMemoryRequest):
-    max_chars: int = Field(default=1500, ge=50, le=32000)
-    header: str = "=== RELEVANT CONTEXT FROM MEMORY ==="
-
-
-class CompileContextResponse(BaseModel):
-    context: str
-
-
-class ClearMemoryResponse(BaseModel):
-    deleted: int
-
-
 class UpdateMemoryRequest(BaseModel):
     text: str = Field(min_length=1)
     metadata: dict[str, Any] | None = None

@@ -3,37 +3,32 @@ import { CodeBlock } from "@/components/ui/code-block";
 const STEP_INSTALL = `# 1. Install the SDK
 uv add zero-context
 
-# 2. Generate Prisma Client Python & push PGvector schema
-uv run prisma generate
-uv run prisma db push
+# 2. Set your Zero-Context API key
+export ZERO_CONTEXT_API_KEY="zc_live_your_api_key"`;
 
-# 3. Set environment variables
-export GEMINI_API_KEY="your-google-gemini-api-key"
-export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/zero_context"`;
+const STEP_INITIALIZE = `from zero_context import MemoryConfig, ZeroContext
 
-const STEP_INITIALIZE = `from zero_context import Memory, MemoryConfig
+# Reads ZERO_CONTEXT_API_KEY from environment automatically
+mem = ZeroContext()
 
-# Reads GEMINI_API_KEY and DATABASE_URL from environment automatically
-# (Falls back to MockGeminiEmbedding if no API key is supplied)
-mem = Memory()
-
-# Or pass explicit credentials & configuration
-mem = Memory(
-    api_key="your-gemini-api-key",
-    connection_string="postgresql://postgres:postgres@localhost:5432/zero_context",
+# Or pass your API key and MemoryConfig directly
+mem = ZeroContext(
+    api_key="zc_live_your_api_key",
     config=MemoryConfig(
-        dimension=768,
         default_top_k=5,
-        max_context_chars=1500,
+        similarity_threshold=0.0,
     ),
 )`;
 
-const STEP_USAGE = `from zero_context import Memory
+const STEP_USAGE = `from zero_context import MemoryConfig, ZeroContext
 
-mem = Memory()
+mem = ZeroContext(
+    api_key="zc_live_your_api_key",
+    config=MemoryConfig(default_top_k=5, similarity_threshold=0.0),
+)
 
-# 1. Ingest facts, strings, or chat message dicts
-mem.add(
+# 1. Add memory
+ids = mem.add(
     [
         "User prefers Python and Rust for backend development.",
         {"role": "user", "content": "My favorite framework is FastAPI."},
@@ -42,30 +37,27 @@ mem.add(
     session_id="session_01",
 )
 
-# 2. Semantic nearest-neighbor search (returns SearchResult list)
+# 2. Search memory
 results = mem.search(
     query="What stack does the user prefer?",
     user_id="user_alice",
-    limit=4,
-    threshold=0.2,
 )
 
-# 3. Compile ready-to-inject LLM system prompt context
-prompt_context = mem.compile_context(
-    query="Recommend an architecture stack",
-    user_id="user_alice",
-    max_chars=1500,
+# 3. Update memory
+updated = mem.update(
+    memory_id=ids[0],
+    text="User prefers Python, Rust, and Go.",
 )
 
-# 4. Manage stored memories: get(), get_all(), delete(), clear()
-all_memories = mem.get_all(user_id="user_alice")`;
+# 4. Delete memory
+mem.delete(ids[1])`;
 
 const SDK_STEPS = [
   {
     step: "01",
     title: "Install",
     description:
-      "Install zero-context, generate Prisma Client Python, and configure your PostgreSQL PGvector connection.",
+      "Install zero-context and set your zc_live_ API key generated from the backend.",
     lang: "bash" as const,
     code: STEP_INSTALL,
   },
@@ -73,7 +65,7 @@ const SDK_STEPS = [
     step: "02",
     title: "Initialize",
     description:
-      "Instantiate Memory() using environment variables or explicit MemoryConfig options.",
+      "Instantiate ZeroContext() with your API key and MemoryConfig—no database credentials required.",
     lang: "python" as const,
     code: STEP_INITIALIZE,
   },
@@ -81,7 +73,7 @@ const SDK_STEPS = [
     step: "03",
     title: "Usage",
     description:
-      "Ingest scoped facts or chat turns with add(), query with search(), and compile LLM prompt context.",
+      "Use the four core operations: add(), search(), update(), and delete().",
     lang: "python" as const,
     code: STEP_USAGE,
   },

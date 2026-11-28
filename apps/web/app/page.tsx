@@ -166,7 +166,7 @@ export default function Home() {
           <div className="mt-4 grid grid-cols-2 divide-x divide-y divide-neutral-800 rounded-lg border border-neutral-800 bg-black sm:grid-cols-4 sm:divide-y-0">
             <div className="p-4">
               <div className="font-mono text-[11px] text-neutral-500">
-                INGEST
+                ADD
               </div>
               <div className="mt-1 font-mono text-xs font-medium text-white">
                 mem.add()
@@ -174,26 +174,26 @@ export default function Home() {
             </div>
             <div className="p-4">
               <div className="font-mono text-[11px] text-neutral-500">
-                EMBED
-              </div>
-              <div className="mt-1 font-mono text-xs font-medium text-white">
-                GeminiEmbedding (768-d)
-              </div>
-            </div>
-            <div className="p-4">
-              <div className="font-mono text-[11px] text-neutral-500">
                 SEARCH
               </div>
               <div className="mt-1 font-mono text-xs font-medium text-white">
-                PrismaVectorStore
+                mem.search()
               </div>
             </div>
             <div className="p-4">
               <div className="font-mono text-[11px] text-neutral-500">
-                TEST
+                UPDATE
               </div>
               <div className="mt-1 font-mono text-xs font-medium text-white">
-                MockGeminiEmbedding
+                mem.update()
+              </div>
+            </div>
+            <div className="p-4">
+              <div className="font-mono text-[11px] text-neutral-500">
+                DELETE
+              </div>
+              <div className="mt-1 font-mono text-xs font-medium text-white">
+                mem.delete()
               </div>
             </div>
           </div>
@@ -207,8 +207,13 @@ export default function Home() {
             </h2>
             <p className="mt-2 text-sm text-neutral-400">
               Install <code className="font-mono text-white">zero-context</code>,
-              push the Prisma PGvector schema, and compile memory context into
-              your agent prompts.
+              pass your API key to{" "}
+              <code className="font-mono text-white">ZeroContext</code>, and
+              manage agent memory with{" "}
+              <code className="font-mono text-white">add</code>,{" "}
+              <code className="font-mono text-white">search</code>,{" "}
+              <code className="font-mono text-white">update</code>, and{" "}
+              <code className="font-mono text-white">delete</code>.
             </p>
           </div>
 

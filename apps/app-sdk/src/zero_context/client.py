@@ -34,6 +34,9 @@ def _to_memory_item(data: dict[str, Any]) -> MemoryItem:
     )
 
 
+BACKEND_URL = "http://localhost:8000"
+
+
 class ZeroContext:
     """Client SDK for the Zero-Context memory engine.
 
@@ -47,7 +50,6 @@ class ZeroContext:
     def __init__(
         self,
         api_key: str | None = None,
-        base_url: str | None = None,
         config: MemoryConfig | None = None,
         timeout: float = 30.0,
         http_client: httpx.Client | None = None,
@@ -59,12 +61,8 @@ class ZeroContext:
             )
 
         self.config = config or MemoryConfig()
-        effective_url: str = (
-            base_url or os.getenv("ZERO_CONTEXT_API_URL") or "http://localhost:8000"
-        )
-        self.base_url = effective_url.rstrip("/")
         self._client = http_client or httpx.Client(
-            base_url=self.base_url,
+            base_url=BACKEND_URL,
             headers={"X-API-Key": effective_key},
             timeout=timeout,
         )

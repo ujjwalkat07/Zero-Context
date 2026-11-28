@@ -121,25 +121,6 @@ class _FakeConn:
                 m for m in self.state["memories"].values() if m["owner_id"] == owner_id
             ]
             return _FakeResult(rows=rows)
-        if q.startswith("select id, text, user_id, session_id, metadata, created_at, updated_at from zero_context_memories where id ="):
-            mem_id, owner_id = params
-            m = self.state["memories"].get(mem_id)
-            if m and m["owner_id"] == owner_id:
-                return _FakeResult(row=m)
-            return _FakeResult(row=None)
-        if q.startswith("select id, text, user_id, session_id, metadata, created_at, updated_at from zero_context_memories where"):
-            owner_id = params[0]
-            rows = [
-                m for m in self.state["memories"].values() if m["owner_id"] == owner_id
-            ]
-            return _FakeResult(rows=rows)
-        if q.startswith("delete from zero_context_memories where id ="):
-            mem_id, owner_id = params
-            m = self.state["memories"].get(mem_id)
-            if m and m["owner_id"] == owner_id:
-                del self.state["memories"][mem_id]
-                return _FakeResult(row={"id": mem_id})
-            return _FakeResult(row=None)
         if q.startswith("update zero_context_memories set text ="):
             text, _vec = params[0], params[1]
             mem_id, owner_id = params[-2], params[-1]
@@ -149,14 +130,13 @@ class _FakeConn:
                 m["updated_at"] = datetime.now(timezone.utc)
                 return _FakeResult(row=m)
             return _FakeResult(row=None)
-        if q.startswith("delete from zero_context_memories where"):
-            owner_id = params[0]
-            to_delete = [
-                k for k, m in self.state["memories"].items() if m["owner_id"] == owner_id
-            ]
-            for k in to_delete:
-                del self.state["memories"][k]
-            return _FakeResult(rows=[{"id": k} for k in to_delete])
+        if q.startswith("delete from zero_context_memories where id ="):
+            mem_id, owner_id = params
+            m = self.state["memories"].get(mem_id)
+            if m and m["owner_id"] == owner_id:
+                del self.state["memories"][mem_id]
+                return _FakeResult(row={"id": mem_id})
+            return _FakeResult(row=None)
         return _FakeResult()
 
     def commit(self) -> None:
@@ -176,6 +156,10 @@ def test_full_account_key_and_memory_lifecycle() -> None:
         patch("controllers.auth_controller.get_db", side_effect=fake_get_db),
         patch("controllers.keys_controller.get_db", side_effect=fake_get_db),
         patch("controllers.memories_controller.get_db", side_effect=fake_get_db),
+        patch(
+            "controllers.memories_controller.embed_texts",
+            side_effect=lambda texts: [[0.1] * 768 for _ in texts],
+        ),
         TestClient(main.app) as client,
     ):
         reg = client.post(
@@ -210,22 +194,6 @@ def test_full_account_key_and_memory_lifecycle() -> None:
         assert searched.status_code == 200
         assert len(searched.json()) == 2
 
-        compiled = client.post(
-            "/v1/memories/compile",
-            json={"query": "Python", "user_id": "u1"},
-            headers=sdk_headers,
-        )
-        assert compiled.status_code == 200
-        assert "User likes Python." in compiled.json()["context"]
-
-        fetched = client.get(f"/v1/memories/{ids[0]}", headers=sdk_headers)
-        assert fetched.status_code == 200
-        assert fetched.json()["id"] == ids[0]
-
-        listed = client.get("/v1/memories", headers=sdk_headers)
-        assert listed.status_code == 200
-        assert len(listed.json()) == 2
-
         updated = client.put(
             f"/v1/memories/{ids[0]}",
             json={"text": "User loves Python and Go."},
@@ -236,7 +204,3 @@ def test_full_account_key_and_memory_lifecycle() -> None:
 
         deleted = client.delete(f"/v1/memories/{ids[0]}", headers=sdk_headers)
         assert deleted.status_code == 204
-
-        cleared = client.delete("/v1/memories", headers=sdk_headers)
-        assert cleared.status_code == 200
-        assert cleared.json()["deleted"] == 1

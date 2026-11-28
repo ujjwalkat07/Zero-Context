@@ -15,7 +15,6 @@ from zero_context import MemoryConfig, ZeroContext
 
 mem = ZeroContext(
     api_key="zc_live_your_api_key",
-    base_url="http://localhost:8000",
     config=MemoryConfig(default_top_k=5),
 )
 

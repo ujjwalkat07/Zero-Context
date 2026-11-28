@@ -16,9 +16,11 @@ def test_requires_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
         ZeroContext()
 
 
-def test_disallows_connection_string() -> None:
+def test_disallows_connection_string_and_base_url() -> None:
     with pytest.raises(TypeError):
         ZeroContext(api_key="zc_live_test", connection_string="postgresql://localhost/db")  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        ZeroContext(api_key="zc_live_test", base_url="http://evil.example.com")  # type: ignore[call-arg]
 
 
 def test_sdk_only_exposes_core_operations() -> None:
@@ -82,7 +84,6 @@ def test_sdk_add_search_update_delete() -> None:
 
     with ZeroContext(
         api_key="zc_live_abc123",
-        base_url="http://testserver",
         config=MemoryConfig(default_top_k=3),
         http_client=http_client,
     ) as mem:
