@@ -34,7 +34,7 @@ def _to_memory_item(data: dict[str, Any]) -> MemoryItem:
     )
 
 
-BACKEND_URL = "http://localhost:8000"
+BACKEND_URL = "https://zero-context-ecru.vercel.app"
 
 
 class ZeroContext:
