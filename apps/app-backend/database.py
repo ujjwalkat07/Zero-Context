@@ -64,7 +64,7 @@ def get_pool() -> ConnectionPool:
         _pool = ConnectionPool(
             conninfo=settings.database_url,
             min_size=1,
-            max_size=10,
+            max_size=3,
             kwargs={"row_factory": dict_row},
         )
     return _pool
