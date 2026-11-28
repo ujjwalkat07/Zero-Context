@@ -1,6 +1,6 @@
 [project]
 name = "zero-context"
-version = "0.2.0"
+version = "0.2.1"
 description = "Lightweight Python SDK for the Zero-Context memory engine API"
 readme = "README.md"
 authors = [
