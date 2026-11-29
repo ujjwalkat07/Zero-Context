@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { ArchitectureDiagram } from "@/components/architecture-diagram";
@@ -52,15 +53,11 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-3">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href="/login">Log in</Link>
+            </Button>
             <Button variant="outline" size="sm" asChild>
-              <a
-                href="https://github.com/ujjwalkat07/Zero-Context"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-                <ArrowUpRight className="size-3.5" />
-              </a>
+              <Link href="/signup">Sign up</Link>
             </Button>
             <Button size="sm" asChild>
               <a href="#sdk">Get Started</a>
