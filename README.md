@@ -4,7 +4,7 @@ Zero-Context is an open, persistent memory platform for AI agents. It lets appli
 
 The project combines a Python SDK, a FastAPI backend, PostgreSQL with vector search, and a web application for account and API key management.
 
-**Live application:** https://zero-context-ecru.vercel.app
+**Live application:** https://0context.vercel.app
 
 ## Key Features
 
