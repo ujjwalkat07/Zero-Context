@@ -26,6 +26,29 @@ export interface CreateKeyResponse {
   created_at: string;
 }
 
+export interface MemoryItem {
+  id: string;
+  text: string;
+  user_id: string | null;
+  session_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DailyMemoryCount {
+  date: string;
+  count: number;
+}
+
+export interface DashboardOverview {
+  total_memories: number;
+  active_keys: number;
+  revoked_keys: number;
+  memories_by_day: DailyMemoryCount[];
+  recent_memories: MemoryItem[];
+}
+
 const AUTH_COOKIE_NAME = "zero_context_auth";
 const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
@@ -124,6 +147,24 @@ export function createApiKey(
 
 export function revokeApiKey(token: string, keyId: string): Promise<void> {
   return request<void>(`/keys/${encodeURIComponent(keyId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function getDashboardOverview(
+  token: string
+): Promise<DashboardOverview> {
+  return request<DashboardOverview>("/dashboard/overview", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function deleteDashboardMemory(
+  token: string,
+  memoryId: string
+): Promise<void> {
+  return request<void>(`/dashboard/memories/${encodeURIComponent(memoryId)}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });

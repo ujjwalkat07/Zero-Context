@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
 from database import close_pool, init_db
-from routes import auth_router, keys_router, memories_router
+from routes import auth_router, dashboard_router, keys_router, memories_router
 
 
 @asynccontextmanager
@@ -41,5 +41,6 @@ def health() -> dict[str, str]:
 
 
 app.include_router(auth_router)
+app.include_router(dashboard_router)
 app.include_router(keys_router)
 app.include_router(memories_router)

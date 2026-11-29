@@ -86,3 +86,16 @@ class SearchResultResponse(BaseModel):
 class UpdateMemoryRequest(BaseModel):
     text: str = Field(min_length=1)
     metadata: dict[str, Any] | None = None
+
+
+class DailyMemoryCount(BaseModel):
+    date: str
+    count: int
+
+
+class DashboardOverviewResponse(BaseModel):
+    total_memories: int
+    active_keys: int
+    revoked_keys: int
+    memories_by_day: list[DailyMemoryCount]
+    recent_memories: list[MemoryItemResponse]
