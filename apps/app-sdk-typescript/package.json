@@ -1,0 +1,70 @@
+{
+  "name": "zero-context",
+  "version": "0.1.0",
+  "description": "Lightweight TypeScript/JavaScript SDK for the Zero-Context memory engine API",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "zero-context",
+    "memory",
+    "ai-agents",
+    "llm",
+    "context",
+    "rag",
+    "pgvector",
+    "typescript"
+  ],
+  "author": "ujjwalkat07 <ukcode07@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ujjwalkat07/Zero-Context.git",
+    "directory": "apps/app-sdk-typescript"
+  },
+  "homepage": "https://github.com/ujjwalkat07/Zero-Context",
+  "bugs": {
+    "url": "https://github.com/ujjwalkat07/Zero-Context/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build:esm": "tsc -p tsconfig.esm.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', JSON.stringify({ type: 'commonjs' }, null, 2) + '\\n')\"",
+    "build": "npm run clean && npm run build:esm && npm run build:cjs",
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "npm run build && node --test tests/*.test.ts",
+    "prepublishOnly": "npm run check-types && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "*",
+    "@types/node": "26.4.1",
+    "eslint": "10.9.1",
+    "typescript": "7.0.2"
+  }
+}
